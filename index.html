@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ô chữ Hồ Chí Minh</title>
+  <style>
+    body {
+      font-family: "Times New Roman", serif;
+      background: linear-gradient(180deg, #fdfdfd, #eaf4f4);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      flex-direction: column;
+      margin: 0;
+      padding: 0 10px;
+    }
+
+    h1 {
+      margin-bottom: 15px;
+      color: #2c3e50;
+      text-align: center;
+      font-size: clamp(20px, 3vw, 28px);
+    }
+
+    .crossword {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cell {
+      width: 40px;
+      height: 40px;
+      border: 2px solid #2c3e50;
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+      color: #2c3e50;
+      background-color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .number {
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 18px;
+      color: #2c3e50;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background-color: #f0f0f0;
+      transition: all 0.2s;
+    }
+
+    .number:hover {
+      background-color: #c8e6c9;
+    }
+
+    #message {
+      margin-top: 20px;
+      font-weight: bold;
+      font-size: 18px;
+      text-align: center;
+    }
+
+    /* Popup hỏi đáp */
+    #questionPopup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 255, 255, 0.98);
+      border: 2px solid #4caf50;
+      border-radius: 12px;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+      padding: 20px;
+      width: 90%;
+      max-width: 400px;
+      text-align: center;
+      display: none;
+      z-index: 1000;
+      animation: fadeIn 0.3s ease;
+    }
+
+    #questionPopup p {
+      font-size: 16px;
+      color: #2c3e50;
+    }
+
+    #questionPopup input {
+      width: 80%;
+      padding: 8px;
+      margin-top: 10px;
+      border-radius: 6px;
+      border: 1px solid #aaa;
+      font-size: 16px;
+    }
+
+    #questionPopup button {
+      margin-top: 10px;
+      padding: 8px 16px;
+      border: none;
+      background-color: #4caf50;
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    #questionPopup button:hover {
+      background-color: #43a047;
+    }
+
+    /* Thông báo sai */
+    #errorPopup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 255, 255, 0.95);
+      border: 2px solid #d32f2f;
+      padding: 20px 30px;
+      border-radius: 12px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.2);
+      color: #d32f2f;
+      font-size: 20px;
+      text-align: center;
+      display: none;
+      z-index: 1100;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translate(-50%, -45%); }
+      to { opacity: 1; transform: translate(-50%, -50%); }
+    }
+
+    @media (max-width: 600px) {
+      .cell {
+        width: 34px;
+        height: 34px;
+        font-size: 18px;
+      }
+      .number {
+        font-size: 16px;
+        padding: 4px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>Tổng hợp kiến thức nha </h1>
+
+  <div class="crossword" id="crossword"></div>
+  <div id="message"></div>
+
+  <!-- Popup câu hỏi -->
+  <div id="questionPopup"></div>
+
+  <!-- Popup sai -->
+  <div id="errorPopup">❌ Sai rồi!  Hãy thử lại nhé.</div>
+
+  <script>
+    const questions = [
+      { q: "Tên khai sinh của Chủ tịch Hồ Chí Minh là Nguyễn ___ Cung?", a: "SINH", letter: "H" },
+      { q: "Năm 1920 , sau khi đọc luận cương của Leenin , Bác đã chọn con đường cách mạng gì?", a: "VÔ SẢN", letter: "Ô" },
+      { q: "Năm 1930, Bác là người sáng lập Đảng ___ Việt Nam (từ đầu)?", a: "cỘNG", letter: "C" },
+      { q: "Quảng trường nơi Bác đọc Tuyên ngôn Độc lập là Quảng trường ___?", a: "BA ĐÌNH", letter: "H" },
+      { q: "Đầu năm 1930, Nguyễn Ái Quốc chủ trì _____ hợp nhất các tổ chức cộng sản?", a: "HỘI NGHỊ", letter: "I" },
+      { q: "Trong những năm 1954-1969 , Bác đã lãnh đạo để kháng chiến chống nước nào ?", a: "MỸ", letter: "M" },
+      { q: "Năm 1941, Bác sáng lập ra mặt trận gì ?", a: "VIỆT MINH", letter: "I" },
+      { q: "Năm 1954 là chiến thắng của chiến dịch nào ?", a: "Điện Biên Phủ", letter: "N" },
+      { q: "Sau khi Bác qua đời, tên Sài Gòn được đổi thành tên gì? )", a: "Hồ CHí Minh", letter: "H" }
+    ];
+
+    const crossword = document.getElementById("crossword");
+    const questionPopup = document.getElementById("questionPopup");
+    const errorPopup = document.getElementById("errorPopup");
+    const message = document.getElementById("message");
+    const answers = Array(questions.length).fill("");
+
+    // Tạo hàng câu hỏi
+    questions.forEach((_, i) => {
+      const row = document.createElement("div");
+      row.className = "row";
+      const number = document.createElement("div");
+      number.className = "number";
+      number.textContent = i + 1;
+      number.onclick = () => showQuestion(i);
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      cell.id = "cell" + i;
+      row.appendChild(number);
+      row.appendChild(cell);
+      crossword.appendChild(row);
+    });
+
+    function showQuestion(index) {
+      const q = questions[index];
+      questionPopup.innerHTML = `
+        <p><b>Câu ${index + 1}:</b> ${q.q}</p>
+        <input type="text" id="answerInput" placeholder="Nhập đáp án...">
+        <br>
+        <button onclick="checkAnswer(${index})">Trả lời</button>
+        <button style="background:#999;margin-left:6px" onclick="closePopup()">Đóng</button>
+      `;
+      questionPopup.style.display = "block";
+      document.getElementById("answerInput").focus();
+    }
+
+    function closePopup() {
+      questionPopup.style.display = "none";
+    }
+
+    function showError() {
+      errorPopup.style.display = "block";
+      setTimeout(() => {
+        errorPopup.style.display = "none";
+      }, 5000);
+    }
+
+    function checkAnswer(index) {
+      const input = document.getElementById("answerInput").value.trim().toUpperCase();
+      const correct = questions[index].a.toUpperCase();
+      if (input === correct) {
+        document.getElementById("cell" + index).textContent = questions[index].letter;
+        document.getElementById("cell" + index).style.backgroundColor = "#c8e6c9";
+        answers[index] = questions[index].letter;
+        closePopup();
+        checkCompletion();
+      } else {
+        showError();
+      }
+    }
+
+    function checkCompletion() {
+      if (answers.every(a => a !== "")) {
+        const finalWord = answers.join("");
+        if (finalWord === "HOCHIMINH") {
+          message.innerHTML = `<span style="color:#2e7d32;font-size:20px;">🎉 Chúc mừng bạn đã hoàn thành ô chữ và hiểu thêm về Chủ tịch Hồ Chí Minh!</span>`;
+          document.querySelectorAll(".cell").forEach(c => {
+            c.style.fontWeight = "bold";
+            c.style.backgroundColor = "#a5d6a7";
+          });
+        }
+      }
+    }
+  </script>
+</body>
+</html>
